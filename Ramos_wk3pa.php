@@ -36,60 +36,62 @@
     $update = isset($_POST['update']);
     $delete = isset($_POST['delete']);
 
-    if (isset($_POST['person_no'])) {
-        $personNo = (int) $_POST['person_no'];
+       if (isset($_POST['address_no'])) {
+        $addressNo = (int) $_POST['address_no'];
     }
 
     if ($add) {
-        //Add a new person
-        $addQuery = "INSERT INTO personalinfo
-            (FullName, DateOfBirth, FavoriteColor, FavoritePlace, Nickname)
-            VALUES (?, ?, ?, ?, ?)";
+        //Add a new address
+        $addQuery = "INSERT INTO addresses
+            (First, Last, Street, City, State, Zip)
+            VALUES (?, ?, ?, ?, ?, ?)";
 
         $stmt = mysqli_prepare($conn, $addQuery);
-        mysqli_stmt_bind_param($stmt, "sssss", $_POST['name'], $_POST['dob'],
-            $_POST['color'], $_POST['place'], $_POST['nickname']);
+        mysqli_stmt_bind_param($stmt, "ssssss",
+            $_POST['first'], $_POST['last'], $_POST['street'],
+            $_POST['city'], $_POST['state'], $_POST['zip']);
         mysqli_stmt_execute($stmt);
     }
     else if ($edit) {
-        //Get the selected person and fill in the form
-        $selQuery = "SELECT * FROM personalinfo WHERE PersonNo = $personNo";
+        //Get the selected address and fill in the form
+        $selQuery = "SELECT * FROM addresses WHERE AddressNo = $addressNo";
         $result = mysqli_query($conn, $selQuery);
-        $person = mysqli_fetch_assoc($result);
+        $address = mysqli_fetch_assoc($result);
 
-        if ($person) {
-            $name = $person['FullName'];
-            $dob = $person['DateOfBirth'];
-            $color = $person['FavoriteColor'];
-            $place = $person['FavoritePlace'];
-            $nickname = $person['Nickname'];
+        if ($address) {
+            $first = $address['First'];
+            $last = $address['Last'];
+            $street = $address['Street'];
+            $city = $address['City'];
+            $state = $address['State'];
+            $zip = $address['Zip'];
         }
         else {
             $edit = false;
         }
     }
     else if ($update) {
-        //Save the changes to the selected person
-        $updQuery = "UPDATE personalinfo SET
-            FullName = ?, DateOfBirth = ?, FavoriteColor = ?,
-            FavoritePlace = ?, Nickname = ?
-            WHERE PersonNo = ?";
+        //Save the changes to the selected address
+        $updQuery = "UPDATE addresses SET
+            First = ?, Last = ?, Street = ?, City = ?, State = ?, Zip = ?
+            WHERE AddressNo = ?";
 
         $stmt = mysqli_prepare($conn, $updQuery);
-        mysqli_stmt_bind_param($stmt, "sssssi", $_POST['name'], $_POST['dob'],
-            $_POST['color'], $_POST['place'], $_POST['nickname'], $personNo);
+        mysqli_stmt_bind_param($stmt, "ssssssi",
+            $_POST['first'], $_POST['last'], $_POST['street'],
+            $_POST['city'], $_POST['state'], $_POST['zip'], $addressNo);
         mysqli_stmt_execute($stmt);
-        $personNo = -1;
+        $addressNo = -1;
     }
     else if ($delete) {
-        //Delete the selected person
-        $delQuery = "DELETE FROM personalinfo WHERE PersonNo = $personNo";
+        //Delete the selected address
+        $delQuery = "DELETE FROM addresses WHERE AddressNo = $addressNo";
         mysqli_query($conn, $delQuery);
-        $personNo = -1;
+        $addressNo = -1;
     }
 
-    //Get all records to display in the table
-    $query = "SELECT * FROM personalinfo ORDER BY PersonNo";
+    //Get all addresses to display in the table
+    $query = "SELECT * FROM addresses ORDER BY AddressNo";
     $result = mysqli_query($conn, $query);
 
     //Display entered text in the table and form

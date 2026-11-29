@@ -1,10 +1,14 @@
 <?php
-    //Connect to Database
+    //Connect to MySQL
     $hostname = "localhost";
     $username = "ecpi_user";
     $password = "Password1";
     $dbname = "sdc310_wk3pa";
-    $conn = mysqli_connect($hostname, $username, $password, $dbname);
+    $conn = mysqli_connect($hostname, $username, $password);
+
+    //Create and select the performance assessment database
+    mysqli_query($conn, "CREATE DATABASE IF NOT EXISTS `$dbname`");
+    mysqli_select_db($conn, $dbname);
     mysqli_set_charset($conn, "utf8mb4");
 
     //Create the personal information table if needed
@@ -84,7 +88,7 @@
         $personNo = -1;
     }
 
-    //Query for all people
+    //Get all records to display in the table
     $query = "SELECT * FROM personalinfo ORDER BY PersonNo";
     $result = mysqli_query($conn, $query);
 
@@ -162,7 +166,8 @@
         </label></h3>
 
         <h3><label>Date of Birth:
-            <input type="date" name="dob" value="<?php echo showText($dob); ?>" required>
+            <input type="date" name="dob"
+                value="<?php echo showText($dob); ?>" required>
         </label></h3>
 
         <h3><label>Favorite Color:

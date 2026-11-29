@@ -114,7 +114,7 @@
 </style>
 <html>
     <head>
-        <title>Week3 GP1 - Your Name</title>
+        <title>Week3 GP1 - Max Ramos</title>
     </head>
 
     <body>

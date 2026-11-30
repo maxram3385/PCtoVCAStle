@@ -1,8 +1,14 @@
 <?php
+session_start();
+
+if (!isset($_SESSION["cart_token"])) {
+    $_SESSION["cart_token"] = bin2hex(random_bytes(32));
+}
+
 $database = new mysqli("localhost", "root", "", "music_store");
 $database->set_charset("utf8mb4");
 
-$sql = "SELECT product_name, category, description, price
+$sql = "SELECT product_id, product_name, category, description, price
         FROM products
         ORDER BY product_id";
 
@@ -17,15 +23,6 @@ $products = $database->query($sql);
     <title>Music Equipment Catalog</title>
 
     <style>
-        :root {
-            color-scheme: dark;
-            --black: #0d0c0a;
-            --charcoal: #191713;
-            --antique-gold: #c6a15b;
-            --cream: #eee4d1;
-            --gold-border: rgba(198, 161, 91, 0.32);
-        }
-
         * {
             box-sizing: border-box;
         }
@@ -34,13 +31,12 @@ $products = $database->query($sql);
             min-height: 100vh;
             margin: 0;
             padding: clamp(24px, 6vw, 80px);
-            background-color: var(--black);
-            background-image: radial-gradient(
+            background: radial-gradient(
                 ellipse at top left,
                 rgba(198, 161, 91, 0.09),
                 transparent 55%
-            );
-            color: var(--cream);
+            ), #0d0c0a;
+            color: #eee4d1;
             font-family: Arial, sans-serif;
         }
 
@@ -51,17 +47,21 @@ $products = $database->query($sql);
 
         h1 {
             margin: 0 0 24px;
-            color: var(--antique-gold);
+            color: #c6a15b;
             font-family: Georgia, serif;
             font-size: clamp(2rem, 5vw, 3.5rem);
             font-weight: 500;
         }
 
+        a {
+            color: #e0bf7c;
+        }
+
         .catalog-panel {
             overflow-x: auto;
-            border: 1px solid var(--gold-border);
+            border: 1px solid rgba(198, 161, 91, 0.32);
             border-radius: 18px;
-            background-color: var(--charcoal);
+            background: #191713;
             box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
         }
 
@@ -78,7 +78,7 @@ $products = $database->query($sql);
         }
 
         th {
-            background-color: rgba(198, 161, 91, 0.14);
+            background: rgba(198, 161, 91, 0.14);
             color: #e0c690;
             font-size: 0.78rem;
             letter-spacing: 0.08em;
@@ -90,26 +90,37 @@ $products = $database->query($sql);
         }
 
         tbody tr:nth-child(even) {
-            background-color: rgba(198, 161, 91, 0.04);
+            background: rgba(198, 161, 91, 0.04);
         }
 
         tbody tr:hover {
-            background-color: rgba(198, 161, 91, 0.10);
+            background: rgba(198, 161, 91, 0.10);
         }
 
         tbody td:first-child {
             font-weight: 600;
         }
 
-        th:last-child,
-        td:last-child {
+        .price {
             text-align: right;
+            color: #e0bf7c;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
         }
 
-        td:last-child {
+        button {
+            padding: 8px 12px;
+            border: 1px solid rgba(198, 161, 91, 0.5);
+            border-radius: 9px;
+            background: rgba(198, 161, 91, 0.10);
             color: #e0bf7c;
-            font-variant-numeric: tabular-nums;
+            font: inherit;
             white-space: nowrap;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: rgba(198, 161, 91, 0.22);
         }
 
         @media (max-width: 600px) {
@@ -119,8 +130,7 @@ $products = $database->query($sql);
 
             th,
             td {
-                padding: 10px 6px;
-                font-size: 0.8rem;
+                padding: 10px 8px;
             }
         }
     </style>
@@ -128,6 +138,7 @@ $products = $database->query($sql);
 <body>
     <main>
         <h1>Music Equipment Catalog</h1>
+        <p><a href="cart.php">View Cart &gt;</a></p>
 
         <div class="catalog-panel">
             <table aria-label="Music equipment catalog">
@@ -136,7 +147,8 @@ $products = $database->query($sql);
                         <th scope="col">Product</th>
                         <th scope="col">Category</th>
                         <th scope="col">Description</th>
-                        <th scope="col">Price</th>
+                        <th scope="col" class="price">Price</th>
+                        <th scope="col">Cart</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -145,7 +157,14 @@ $products = $database->query($sql);
                             <td><?= htmlspecialchars($product["product_name"]) ?></td>
                             <td><?= htmlspecialchars($product["category"]) ?></td>
                             <td><?= htmlspecialchars($product["description"]) ?></td>
-                            <td>$<?= number_format($product["price"], 2) ?></td>
+                            <td class="price">$<?= number_format($product["price"], 2) ?></td>
+                            <td>
+                                <form method="post" action="cart.php">
+                                    <input type="hidden" name="cart_token" value="<?= $_SESSION["cart_token"] ?>">
+                                    <input type="hidden" name="product_id" value="<?= (int) $product["product_id"] ?>">
+                                    <button type="submit" name="action" value="add">Add to Cart</button>
+                                </form>
+                            </td>
                         </tr>
                     <?php } ?>
                 </tbody>

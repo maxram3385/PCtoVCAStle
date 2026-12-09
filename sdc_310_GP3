@@ -1,138 +1,161 @@
-STEP 1 — model/userinfo_db.php
-Paste this function directly above the final ?>, after get_all_users().
-
-function get_user($user_no)
-{
-    $conn = get_db_conn();
-    $query = "SELECT * FROM userinfo WHERE UserNo = ?";
-    $stmt = mysqli_prepare($conn, $query);
-    mysqli_stmt_bind_param($stmt, "i", $user_no);
-    mysqli_stmt_execute($stmt);
-
-    return mysqli_stmt_get_result($stmt);
-}
-
-
-STEP 2 — controller/userinfo_controller.php
-Paste this function directly above the final ?>, after get_users().
-
-function get_user_name($user_no)
-{
-    if (filter_var($user_no, FILTER_VALIDATE_INT) === false) {
-        return "No such user or multiple users found.";
-    }
-
-    $user = get_user($user_no);
-
-    if ($user && $user->num_rows === 1) {
-        $user_info = mysqli_fetch_assoc($user);
-        return $user_info["FirstName"] . " " . $user_info["LastName"];
-    }
-
-    return "No such user or multiple users found.";
-}
-
-
-STEP 3 — view/styles.css
-Create this file in the view folder and paste in the CSS.
+STEP TWO — view/styles.css
 
 table {
     border-spacing: 5px;
 }
-
 table, th, td {
     border: 1px solid black;
     border-collapse: collapse;
 }
-
 th, td {
     padding: 15px;
     text-align: center;
 }
-
 th {
-    background-color: lightskyblue;
+    background-color:lightskyblue;
 }
-
 tr:nth-child(even) {
-    background-color: whitesmoke;
+    background-color:whitesmoke;
 }
-
 tr:nth-child(odd) {
-    background-color: lightgray;
+    background-color:lightgray;
 }
 
 
-STEP 4 — view/display_users.php
-Replace the contents of this file with the following code.
+STEP TWO (continued) — view/display_users.php
 
 <?php
-require_once __DIR__ . '/../controller/userinfo_controller.php';
-$user_arr = get_users();
+    require_once('../controller/userinfo_controller.php');
+    $user_arr = get_users();
 ?>
 <html>
-<head>
-    <title>Week4 GP2 - Max Ramos</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-    <h2>Current Users:</h2>
+    <head>
+        <title>Week4 GP2 - Your Name</title>
+        <link rel="stylesheet" href="styles.css">
+    </head>
 
-    <table>
-        <tr style="font-size: large;">
-            <th>User #</th>
-            <th>Full Name</th>
-            <th>E-Mail</th>
-            <th>Favorite Number</th>
-        </tr>
-
-        <?php foreach ($user_arr as $user): ?>
-            <tr>
-                <td><?php echo htmlspecialchars((string) $user["UserNo"]); ?></td>
-                <td><?php echo htmlspecialchars((string) $user["Name"]); ?></td>
-                <td><?php echo htmlspecialchars((string) $user["EMail"]); ?></td>
-                <td><?php echo htmlspecialchars((string) $user["FavNum"]); ?></td>
+    <body>
+        <h2>Current Users:</h2>
+        <table>
+            <tr style="font-size:large;">
+                <th>User #</th>
+                <th>Full Name</th>
+                <th>E-Mail</th>
+                <th>Favorite Number</th>
             </tr>
-        <?php endforeach; ?>
-    </table>
 
-    <a href="find_user.php">Find a User</a>
-</body>
+            <?php foreach($user_arr as $user):;?>
+                <tr>
+                    <td><?php echo $user["UserNo"];?></td>
+                    <td><?php echo $user["Name"];?></td>
+                    <td><?php echo $user["EMail"];?></td>
+                    <td><?php echo $user["FavNum"];?></td>
+                </tr>
+            <?php endforeach;?>
+        </table>
+        <a href="find_user.php">Find a User</a>
+    </body>
 </html>
 
 
-STEP 5 — view/find_user.php
-Create this file in the view folder and paste in the following code.
+STEP THREE — view/find_user.php
 
 <?php
-require_once __DIR__ . '/../controller/userinfo_controller.php';
+    require_once('../controller/userinfo_controller.php');
 
-$userNo = -1;
-$userName = "";
+    //set a user number we know doesn't exist
+    $userNo = -1;
+    $userName = "";
 
-if (isset($_POST["user_no"])) {
-    $userNo = $_POST["user_no"];
-    $userName = get_user_name($userNo);
-}
+    if (isset($_POST['user_no'])) {
+        $userNo = $_POST['user_no'];
+        $userName = get_user_name($userNo);
+    }
 ?>
 <html>
-<head>
-    <title>Week4 GP3 - Max Ramos</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-    <h2>Find a User by User Number</h2>
+    <head>
+        <title>Week4 GP3 - Your Name</title>
+        <link rel="stylesheet" href="styles.css">
+    </head>
 
-    <form method="POST">
-        <h3>
-            <label for="user_no">User Number:</label>
-            <input type="text" id="user_no" name="user_no">
-        </h3>
-        <input type="submit" value="Submit">
-    </form>
-
-    <h3>User Found: <?php echo htmlspecialchars($userName); ?></h3>
-    <br>
-    <a href="display_users.php">Show All Users</a>
-</body>
+    <body>
+        <h2>Find a User by User Number</h2>
+        <form method="POST">
+            <h3>User Number: <input type="text" name="user_no"/></h3>
+            <input type="submit" value="Submit"/>
+        </form>
+        <h3>User Found: <?php echo $userName;?></h3>
+        <br>
+        <a href="display_users.php">Show All Users</a>
+    </body>
 </html>
+
+
+STEP FOUR — model/userinfo_db.php
+
+<?php
+require_once('database.php');
+
+//Get all entries in the userinfo table
+function get_all_users()
+{
+    //Query for all users
+    $conn = get_db_conn();
+    $query = "SELECT * FROM userinfo";
+    $result = mysqli_query($conn, $query);
+    return $result;
+}
+
+function get_user($user_no)
+{
+    $conn = get_db_conn();
+    $query = "SELECT * FROM userinfo WHERE UserNo=$user_no";
+    return mysqli_query($conn, $query);
+}
+
+?>
+
+
+STEP FIVE — controller/userinfo_controller.php
+
+<?php
+require_once('../model/userinfo_db.php');
+
+function get_users()
+{
+    $user_rows = get_all_users();
+    $users = array();
+
+    if ($user_rows) {
+        $index = 0;
+        //if query was successful, fill the users array
+        while($row = mysqli_fetch_array($user_rows)) {
+            $users[$index]["UserNo"] = $row["UserNo"];
+
+            //Transform the name fields from the DB to "First Last" format
+            $users[$index]["Name"] = $row["FirstName"] . " " . $row["LastName"];
+            $users[$index]["EMail"] = $row["EMail"];
+            $users[$index]["FavNum"] = $row["FavoriteNum"];
+            $index++;
+        }
+    }
+
+    return $users;
+}
+
+function get_user_name($user_no)
+{
+    $user = get_user($user_no);
+
+    if ($user && $user->num_rows === 1)
+    {
+        $user_info = mysqli_fetch_assoc($user);
+        return $user_info["FirstName"] . " " . $user_info["LastName"];
+    }
+    else
+    {
+        return "No such user or multiple users found.";
+    }
+}
+
+?>

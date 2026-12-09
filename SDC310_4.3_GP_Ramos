@@ -1,0 +1,114 @@
+// STEP 1 — model/database.php
+<?php
+function get_db_conn()
+{
+    // Connect to Database
+    $hostname = "localhost";
+    $username = "ecpi_user";
+    $password = "Password1";
+    $dbname = "sdc310_wk3gp";
+
+    return mysqli_connect($hostname, $username, $password, $dbname);
+}
+?>
+
+// STEP 2 — model/userinfo_db.php
+<?php
+require_once __DIR__ . '/database.php';
+
+// Get all entries in the userinfo table
+function get_all_users()
+{
+    $conn = get_db_conn();
+    $query = "SELECT * FROM userinfo";
+    $result = mysqli_query($conn, $query);
+
+    return $result;
+}
+?>
+
+// STEP 3 — controller/userinfo_controller.php
+<?php
+require_once __DIR__ . '/../model/userinfo_db.php';
+
+function get_users()
+{
+    $user_rows = get_all_users();
+    $users = array();
+
+    if ($user_rows) {
+        $index = 0;
+
+        while ($row = mysqli_fetch_array($user_rows)) {
+            $users[$index]["UserNo"] = $row["UserNo"];
+
+            // Combine the name fields into "First Last" format
+            $users[$index]["Name"] = $row["FirstName"] . " " . $row["LastName"];
+            $users[$index]["EMail"] = $row["EMail"];
+            $users[$index]["FavNum"] = $row["FavoriteNum"];
+            $index++;
+        }
+    }
+
+    return $users;
+}
+?>
+
+// STEP 4 — view/display_users.php
+<?php
+require_once __DIR__ . '/../controller/userinfo_controller.php';
+$user_arr = get_users();
+?>
+<html>
+<head>
+    <title>Week4 GP2 - Max Ramos</title>
+    <style>
+        table {
+            border-spacing: 5px;
+        }
+
+        table, th, td {
+            border: 1px solid black;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: center;
+        }
+
+        th {
+            background-color: lightskyblue;
+        }
+
+        tr:nth-child(even) {
+            background-color: whitesmoke;
+        }
+
+        tr:nth-child(odd) {
+            background-color: lightgray;
+        }
+    </style>
+</head>
+<body>
+    <h2>Current Users:</h2>
+
+    <table>
+        <tr style="font-size: large;">
+            <th>User #</th>
+            <th>Full Name</th>
+            <th>E-Mail</th>
+            <th>Favorite Number</th>
+        </tr>
+
+        <?php foreach ($user_arr as $user): ?>
+            <tr>
+                <td><?php echo htmlspecialchars((string) $user["UserNo"]); ?></td>
+                <td><?php echo htmlspecialchars((string) $user["Name"]); ?></td>
+                <td><?php echo htmlspecialchars((string) $user["EMail"]); ?></td>
+                <td><?php echo htmlspecialchars((string) $user["FavNum"]); ?></td>
+            </tr>
+        <?php endforeach; ?>
+    </table>
+</body>
+</html>

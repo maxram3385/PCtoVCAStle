@@ -1,0 +1,51 @@
+
+session_example.php:
+
+<?php
+    // Start the session
+    session_start();
+
+    // Give the session entry an initial value
+    if (!isset($_SESSION['user'])) {
+        $_SESSION['user'] = "No Entry";
+    }
+
+    // If the user is setting the user name,
+    // store it in the session
+    if (isset($_POST['user'])) {
+        $_SESSION['user'] = $_POST['user'];
+    }
+?>
+<html>
+    <head>
+        <title>Week5 GP2 - Max Ramos</title>
+    </head>
+
+    <body>
+        <h2>Store a Name in the Session</h2>
+        <form method="POST">
+            <h3>Name: <input type="text" name="user"
+                value="<?php echo $_SESSION['user']; ?>"/></h3>
+            <input type="submit" value="Submit"/>
+        </form>
+        <br>
+        <a href="session_value.php">Show Session Value Page</a>
+    </body>
+</html>
+
+session_value.php:
+
+<?php session_start(); ?>
+<html>
+    <head>
+        <title>Week5 GP2 - Max Ramos</title>
+    </head>
+
+    <body>
+        <h2>
+            The Name in the Session is: <?php echo $_SESSION['user']; ?>
+        </h2>
+        <br>
+        <a href="session_example.php">Back to Session Example Page</a>
+    </body>
+</html>

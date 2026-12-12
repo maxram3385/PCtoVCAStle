@@ -1,0 +1,82 @@
+data_entry.php:
+
+<?php
+    // Max Ramos - December 12, 2026
+
+    // Start the session
+    session_start();
+
+    // Give the session an initial value
+    if (!isset($_SESSION['birthdate'])) {
+        $_SESSION['birthdate'] = "";
+    }
+
+    // Store the name in a cookie and birthdate in the session
+    if (isset($_POST['name']) && isset($_POST['birthdate'])) {
+        setcookie("name", $_POST['name'], time() + 3600, "/");
+        $_SESSION['birthdate'] = $_POST['birthdate'];
+
+        // Reload the page to access the updated cookie
+        header("Location: data_entry.php");
+        exit();
+    }
+
+    // Get the name stored in the cookie
+    $name = isset($_COOKIE['name']) ? $_COOKIE['name'] : "";
+?>
+<html>
+    <head>
+        <title>Max Ramos Wk 5 Performance Assessment</title>
+    </head>
+
+    <body>
+        <h2>Store your name in a cookie and birthdate in the Session</h2>
+
+        <form method="POST">
+            <h3>Name: <input type="text" name="name"
+                value="<?php echo htmlspecialchars($name); ?>"/></h3>
+
+            <h3>Date of Birth: <input type="text" name="birthdate"
+                value="<?php echo htmlspecialchars($_SESSION['birthdate']); ?>"/></h3>
+
+            <input type="submit" value="Submit"/>
+        </form>
+
+        <br>
+        <a href="data_display.php">Show Data Display Page</a>
+    </body>
+</html>
+
+data_display.php:
+
+<?php
+    // Max Ramos - December 12, 2026
+
+    // Start the session
+    session_start();
+
+    // Get the name stored in the cookie
+    $name = isset($_COOKIE['name']) ? $_COOKIE['name'] : "";
+
+    // Get the birthdate stored in the session
+    $birthdate = isset($_SESSION['birthdate'])
+        ? $_SESSION['birthdate'] : "";
+?>
+<html>
+    <head>
+        <title>Max Ramos Wk 5 Performance Assessment</title>
+    </head>
+
+    <body>
+        <h2>
+            The Name in the Cookie is: <?php echo htmlspecialchars($name); ?>
+        </h2>
+
+        <h2>
+            The Birthdate in the Session is: <?php echo htmlspecialchars($birthdate); ?>
+        </h2>
+
+        <br>
+        <a href="data_entry.php">Back to Data Entry Page</a>
+    </body>
+</html>
